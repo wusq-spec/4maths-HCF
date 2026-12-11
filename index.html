@@ -1014,6 +1014,80 @@
         }
 
         // ==========================================
+        // 2. Web Audio API 音效合成器
+        // ==========================================
+        let audioCtx = null;
+
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) {
+                        audioCtx = new AudioContext();
+                    }
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            } catch (e) {
+                console.warn('初始化音效失敗:', e);
+            }
+        }
+
+        function playTone(freq, type, duration, delay = 0, gainVal = 0.16) {
+            if (!soundEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+
+                gain.gain.setValueAtTime(gainVal, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            } catch (e) {
+                console.warn('播放音效失敗:', e);
+            }
+        }
+
+        function playCorrectSound() {
+            playTone(587.33, 'sine', 0.16, 0, 0.18);   // D5
+            playTone(880.00, 'sine', 0.28, 0.09, 0.18); // A5
+        }
+
+        function playWrongSound() {
+            playTone(210, 'sawtooth', 0.18, 0, 0.14);
+            playTone(165, 'sawtooth', 0.25, 0.12, 0.14);
+        }
+
+        function playLevelClearSound() {
+            const notes = [523.25, 659.25, 783.99, 1046.50];
+            notes.forEach((freq, idx) => {
+                playTone(freq, 'triangle', 0.26, idx * 0.08, 0.18);
+            });
+        }
+
+        function playPrizeFanfare() {
+            const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+            notes.forEach((freq, idx) => {
+                playTone(freq, 'triangle', 0.28, idx * 0.1, 0.22);
+            });
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        // ==========================================
         // 3. 數學運算工具與 2~100 完整題庫生成器
         //    核心規則：
         //    1) 出題範圍為 2 至 100（包含各種合數與質數）
