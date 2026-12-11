@@ -1,0 +1,1998 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小四數學：公因數與最大公因數大挑戰</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Google Fonts 繁體中文圓體與英文字體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 50%, #fce7f3 100%);
+            min-height: 100vh;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 3D 立體按鈕效果 */
+        .btn-3d {
+            transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+        }
+
+        /* 答對綠色彈跳動畫 */
+        @keyframes popSuccess {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.12); }
+            100% { transform: scale(1); }
+        }
+        .card-correct {
+            background: linear-gradient(135deg, #22c55e, #16a34a) !important;
+            color: white !important;
+            border-color: #15803d !important;
+            box-shadow: 0 4px 0 #14532d !important;
+            animation: popSuccess 0.35s ease forwards;
+        }
+
+        /* 答錯紅色左右晃動動畫 */
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-7px); }
+            40%, 80% { transform: translateX(7px); }
+        }
+        .card-wrong {
+            background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+            color: white !important;
+            border-color: #b91c1c !important;
+            box-shadow: 0 4px 0 #7f1d1d !important;
+            animation: shakeError 0.38s ease;
+            opacity: 0.78;
+        }
+
+        /* 飄浮加減分文字動畫 */
+        @keyframes floatScore {
+            0% { opacity: 1; transform: translateY(0) scale(0.85); }
+            40% { opacity: 1; transform: translateY(-28px) scale(1.15); }
+            100% { opacity: 0; transform: translateY(-55px) scale(1); }
+        }
+        .floating-score {
+            position: fixed;
+            pointer-events: none;
+            font-weight: 900;
+            font-size: 1.5rem;
+            z-index: 60;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.25);
+            animation: floatScore 0.95s ease-out forwards;
+        }
+
+        /* 雷射閃卡光澤掃過動畫 */
+        @keyframes holoShimmer {
+            0% { transform: translateX(-140%) rotate(25deg); }
+            100% { transform: translateX(240%) rotate(25deg); }
+        }
+        .holo-card {
+            position: relative;
+            overflow: hidden;
+        }
+        .holo-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 55%;
+            height: 200%;
+            background: linear-gradient(
+                to right,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.55) 50%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            animation: holoShimmer 3.2s infinite ease-in-out;
+            pointer-events: none;
+        }
+
+        /* 終極大獎皇冠呼吸光暈 */
+        @keyframes crownGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(245, 158, 11, 0.45); }
+            50% { box-shadow: 0 0 30px rgba(236, 72, 153, 0.75); }
+        }
+        .ultimate-glow {
+            animation: crownGlow 2.4s infinite ease-in-out;
+        }
+
+        /* 慶祝彩帶掉落動畫 */
+        @keyframes confettiFall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+        }
+        .confetti-piece {
+            position: fixed;
+            top: -20px;
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            z-index: 70;
+            pointer-events: none;
+            animation: confettiFall linear forwards;
+        }
+
+        /* 星星彈出動畫 */
+        @keyframes starPop {
+            0% { transform: scale(0) rotate(-30deg); opacity: 0; }
+            70% { transform: scale(1.2) rotate(10deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .star-active {
+            animation: starPop 0.5s ease forwards;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between p-3 sm:p-5 text-slate-800">
+
+    <!-- 頂部導覽與積分欄 -->
+    <header class="w-full max-w-5xl bg-white/95 backdrop-blur-md rounded-3xl shadow-lg border-2 border-sky-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2.5 mb-4">
+        <div class="flex items-center gap-2.5">
+            <button id="homeBtn" onclick="returnToMenu()" class="hidden btn-3d bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold px-3 py-2 rounded-2xl text-sm flex items-center gap-1">
+                <span>🏠</span>
+                <span class="hidden sm:inline">主選單</span>
+            </button>
+            <div class="flex items-center gap-2">
+                <span class="text-2xl sm:text-3xl">🧮</span>
+                <div>
+                    <h1 class="text-base sm:text-xl font-black text-sky-900 leading-tight">小四數學大挑戰</h1>
+                    <p class="text-xs text-sky-600 font-bold">因數 • 公因數 • 最大公因數</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 狀態資訊與閃卡商店入口 -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+            <!-- 題數進度（遊戲中顯示） -->
+            <div id="progressBadge" class="hidden bg-amber-100 border-2 border-amber-300 px-3 py-1.5 rounded-2xl text-center">
+                <span class="text-[11px] text-amber-700 font-bold block">題數進度</span>
+                <span id="questionProgress" class="text-sm sm:text-base font-black text-amber-900">1 / 10</span>
+            </div>
+
+            <!-- 本局得分（遊戲中顯示） -->
+            <div id="sessionScoreBadge" class="hidden bg-indigo-100 border-2 border-indigo-300 px-3 py-1.5 rounded-2xl text-center min-w-[78px]">
+                <span class="text-[11px] text-indigo-700 font-bold block">本局得分</span>
+                <span id="scoreDisplay" class="text-sm sm:text-base font-black text-indigo-900">0</span>
+            </div>
+
+            <!-- 可用總積分 (永遠顯示，方便隨時去商店兌換) -->
+            <div class="bg-emerald-50 border-2 border-emerald-300 px-3.5 py-1.5 rounded-2xl text-center min-w-[92px]">
+                <span class="text-xs text-emerald-600 font-bold block">💰 可用積分</span>
+                <span id="totalPointsDisplay" class="text-base sm:text-lg font-black text-emerald-700">0</span>
+            </div>
+
+            <!-- 當前登入學生資訊與切換按鈕 -->
+            <button onclick="openLoginModal()" title="切換學生或修改班別學號" class="bg-sky-50 hover:bg-sky-100 border-2 border-sky-300 px-3 py-1.5 rounded-2xl text-left flex items-center gap-2 transition-colors">
+                <span class="text-lg">👤</span>
+                <div>
+                    <span id="currentStudentBadge" class="text-xs sm:text-sm font-black text-sky-900 block leading-tight">未登入</span>
+                    <span class="text-[10px] text-sky-600 font-bold block">點擊切換學生</span>
+                </div>
+            </button>
+
+            <!-- 文具閃卡商店按鈕 -->
+            <button onclick="openShopModal()" class="btn-3d bg-gradient-to-r from-pink-500 to-amber-500 hover:from-pink-600 hover:to-amber-600 text-white font-black px-3.5 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5 border-b-4 border-pink-700 relative">
+                <span class="text-base sm:text-lg">🎁</span>
+                <span>文具閃卡商店</span>
+                <span id="shopReadyBadge" class="hidden absolute -top-2 -right-2 bg-red-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full border border-white animate-bounce">
+                    可兌換!
+                </span>
+            </button>
+
+            <!-- 老師版本統計後台按鈕（觸發密碼驗證） -->
+            <button onclick="openTeacherAuthModal()" class="btn-3d bg-slate-700 hover:bg-slate-800 text-white font-black px-3 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5 border-b-4 border-slate-900">
+                <span>👩‍🏫</span>
+                <span class="hidden md:inline">老師統計</span>
+            </button>
+
+            <!-- 音效切換按鈕 -->
+            <button id="soundToggleBtn" onclick="toggleSound()" aria-label="切換音效" class="bg-slate-100 hover:bg-slate-200 text-slate-700 p-2.5 rounded-2xl transition-colors">
+                <span id="soundIcon" class="text-xl">🔊</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 主要內容區域 -->
+    <main class="w-full max-w-5xl flex-grow flex flex-col items-center justify-center my-auto">
+
+        <!-- 畫面 1：模式選擇主選單 -->
+        <section id="menuScreen" class="w-full bg-white rounded-3xl shadow-xl border-4 border-sky-200 p-6 sm:p-9 text-center">
+            <div class="flex flex-wrap justify-center gap-2 mb-3">
+                <span class="bg-amber-100 text-amber-800 font-black px-4 py-1.5 rounded-full text-xs sm:text-sm border border-amber-300">
+                    🎯 每關 10 題（2~100 完整範圍 • 每題最高 20 分）
+                </span>
+                <span class="bg-pink-100 text-pink-800 font-black px-4 py-1.5 rounded-full text-xs sm:text-sm border border-pink-300">
+                    ✨ 滿 100 分換文具閃卡 • 三關滿 1200 分換終極大獎！
+                </span>
+            </div>
+            
+            <h2 class="text-2xl sm:text-4xl font-black text-slate-800 mb-2">請選擇挑戰關卡</h2>
+            <p class="text-slate-500 font-medium mb-6 text-sm sm:text-base">每題答對最高 <strong>20 分</strong>（選項卡為正確答案 2 倍以上），每關上限 <strong>400 分</strong>，向 <strong>1200 分</strong> 終極大獎進發！</p>
+
+            <!-- 1200 分終極大獎進度條 -->
+            <div class="max-w-2xl mx-auto mb-7 bg-gradient-to-r from-amber-50 via-yellow-50 to-pink-50 border-2 border-amber-300 rounded-2xl p-4 shadow-sm">
+                <div class="flex justify-between items-center text-xs sm:text-sm font-black mb-1.5">
+                    <span class="text-amber-800 flex items-center gap-1">👑 終極大獎進度（三關總計目標 1200 分）</span>
+                    <span id="ultimateProgressText" class="text-pink-600">0 / 1200 分</span>
+                </div>
+                <div class="w-full bg-amber-200/60 h-4 rounded-full overflow-hidden p-0.5 border border-amber-300">
+                    <div id="ultimateProgressBar" class="bg-gradient-to-r from-amber-400 via-orange-500 to-pink-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <div class="flex justify-between items-center mt-2 text-xs text-slate-600 font-bold">
+                    <span>已收集文具閃卡：<strong id="collectedCountBadge" class="text-indigo-600">0</strong> / 8 款</span>
+                    <button onclick="openShopModal('album')" class="text-pink-600 hover:underline font-black">查看我的閃卡圖鑑 →</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+                <!-- 模式一：熱身找因數 -->
+                <button onclick="startGame('factors')" class="btn-3d group bg-gradient-to-b from-sky-400 to-sky-500 hover:from-sky-500 hover:to-sky-600 text-white rounded-3xl p-6 text-left flex flex-col justify-between border-b-4 border-sky-700">
+                    <div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="bg-white/25 text-white text-xs font-black px-3 py-1 rounded-full">第一關 • 單題最高 20 分</span>
+                            <span class="text-3xl group-hover:scale-110 transition-transform">🌱</span>
+                        </div>
+                        <h3 class="text-xl sm:text-2xl font-black mb-2">找出所有因數</h3>
+                        <p class="text-sky-100 text-sm leading-relaxed mb-3">
+                            隨機抽出 <strong>2 至 100</strong> 的數字（合數與質數），找出所有能整除它的因數！
+                        </p>
+                        <div class="bg-sky-900/25 rounded-xl px-3 py-1.5 mb-4 text-xs font-black flex justify-between items-center">
+                            <span>本關已累積：</span>
+                            <span id="stage1ProgressBadge">0 / 400 分</span>
+                        </div>
+                    </div>
+                    <div class="bg-white/20 rounded-2xl py-2.5 px-4 text-center font-black text-sm">
+                        開始挑戰 →
+                    </div>
+                </button>
+
+                <!-- 模式二：尋找公因數 -->
+                <button onclick="startGame('common_factors')" class="btn-3d group bg-gradient-to-b from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white rounded-3xl p-6 text-left flex flex-col justify-between border-b-4 border-indigo-800">
+                    <div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="bg-white/25 text-white text-xs font-black px-3 py-1 rounded-full">第二關 • 單題最高 20 分</span>
+                            <span class="text-3xl group-hover:scale-110 transition-transform">🔍</span>
+                        </div>
+                        <h3 class="text-xl sm:text-2xl font-black mb-2">尋找公因數</h3>
+                        <p class="text-indigo-100 text-sm leading-relaxed mb-3">
+                            隨機抽出兩個 <strong>4 至 100</strong> 數字，從雙倍選項卡片中找出所有共同公因數！
+                        </p>
+                        <div class="bg-indigo-950/25 rounded-xl px-3 py-1.5 mb-4 text-xs font-black flex justify-between items-center">
+                            <span>本關已累積：</span>
+                            <span id="stage2ProgressBadge">0 / 400 分</span>
+                        </div>
+                    </div>
+                    <div class="bg-white/20 rounded-2xl py-2.5 px-4 text-center font-black text-sm">
+                        開始挑戰 →
+                    </div>
+                </button>
+
+                <!-- 模式三：最大公因數 H.C.F. -->
+                <button onclick="startGame('hcf')" class="btn-3d group bg-gradient-to-b from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white rounded-3xl p-6 text-left flex flex-col justify-between border-b-4 border-orange-700">
+                    <div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="bg-white/25 text-white text-xs font-black px-3 py-1 rounded-full">第三關 • 單題 20 分</span>
+                            <span class="text-3xl group-hover:scale-110 transition-transform">👑</span>
+                        </div>
+                        <h3 class="text-xl sm:text-2xl font-black mb-2">最大公因數 (H.C.F.)</h3>
+                        <p class="text-amber-50 text-sm leading-relaxed mb-3">
+                            挑戰 <strong>4 至 100</strong> 隨機兩數，直接選出它們的最大公因數！
+                        </p>
+                        <div class="bg-orange-950/25 rounded-xl px-3 py-1.5 mb-4 text-xs font-black flex justify-between items-center">
+                            <span>本關已累積：</span>
+                            <span id="stage3ProgressBadge">0 / 400 分</span>
+                        </div>
+                    </div>
+                    <div class="bg-white/20 rounded-2xl py-2.5 px-4 text-center font-black text-sm">
+                        開始挑戰 →
+                    </div>
+                </button>
+            </div>
+
+            <!-- 小四知識重溫小錦囊 -->
+            <div class="mt-7 bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 text-left flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                <span class="text-3xl">💡</span>
+                <div class="text-xs sm:text-sm text-slate-700 space-y-1">
+                    <p><strong class="text-sky-800">計分與防猜題規則：</strong>每題選項卡片至少為<strong>正確答案數量的 2 倍</strong>（例如 12 個因數有 24+ 張卡片），每題答對最高獲得 <strong>20 分</strong>，點錯則扣 <strong>10 分</strong>！</p>
+                    <p><strong class="text-indigo-800">關卡上限與大獎：</strong>每關最高累積 <strong>400 分</strong>，三關合共 <strong>1200 分</strong> 可解鎖《👑 至尊黃金文具皇冠寶箱閃卡》！</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 畫面 2：遊戲進行畫面 -->
+        <section id="gameScreen" class="hidden w-full bg-white rounded-3xl shadow-xl border-4 border-sky-200 p-4 sm:p-7">
+            <!-- 關卡模式標籤與剩餘目標提示 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span id="modeTag" class="bg-sky-100 text-sky-800 font-black px-4 py-1.5 rounded-full text-sm">
+                        第一關：找出所有因數
+                    </span>
+                    <span id="questionMaxPointsBadge" class="bg-emerald-100 text-emerald-800 font-black px-3.5 py-1.5 rounded-full text-xs sm:text-sm border border-emerald-200">
+                        本題得分：0 / 20 分
+                    </span>
+                    <span id="stageCapBadge" class="bg-purple-100 text-purple-800 font-black px-3.5 py-1.5 rounded-full text-xs sm:text-sm border border-purple-200">
+                        本關累積：0 / 400 分
+                    </span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="streakInlineBadge" class="bg-orange-100 text-orange-700 font-black px-3 py-1.5 rounded-full text-xs sm:text-sm">
+                        🔥 連對：0
+                    </span>
+                    <div id="remainingBox" class="bg-amber-100 text-amber-900 font-black px-4 py-1.5 rounded-full text-sm flex items-center gap-1.5">
+                        <span>🎯 還需找出：</span>
+                        <span id="remainingCount" class="text-lg text-orange-600">4</span>
+                        <span>個</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 題目展示區 -->
+            <div class="bg-gradient-to-br from-sky-50 to-indigo-50 border-2 border-sky-200 rounded-3xl p-4 sm:p-6 text-center mb-5">
+                <p id="questionPrompt" class="text-base sm:text-xl font-bold text-slate-600 mb-3">
+                    請點選出以下數字的【所有因數】：
+                </p>
+                <div id="targetNumbersDisplay" class="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+                    <!-- 動態生成目標數字徽章 -->
+                </div>
+            </div>
+
+            <!-- 選項卡片網格區（響應式多欄設計，支援 6 至 28 張卡片清晰整齊顯示） -->
+            <div class="mb-4">
+                <p id="optionsHintText" class="text-center text-xs sm:text-sm text-slate-500 font-bold mb-3">
+                    👇 點擊下方數字卡片作答（每題最高 +20 分，點錯 -10 分，須找齊全部正確答案才過關）
+                </p>
+                <div id="optionsGrid" class="grid grid-cols-4 sm:grid-cols-6 gap-2.5 sm:gap-3 max-w-4xl mx-auto">
+                    <!-- 動態生成選項按鈕 -->
+                </div>
+            </div>
+
+            <!-- 過關解析與下一題按鈕（完成當前題目後顯示） -->
+            <div id="feedbackBanner" class="hidden mt-6 bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 sm:p-5 text-center transition-all">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="text-left">
+                        <h4 id="feedbackTitle" class="text-lg sm:text-xl font-black text-emerald-800 mb-1">
+                            🎉 太棒了！全部找出來了！
+                        </h4>
+                        <p id="feedbackExplanation" class="text-sm text-emerald-700 font-medium">
+                            7 的因數有：1, 7
+                        </p>
+                    </div>
+                    <button id="nextQuestionBtn" onclick="nextQuestion()" class="btn-3d w-full sm:w-auto bg-emerald-500 hover:bg-emerald-600 text-white font-black px-7 py-3.5 rounded-2xl text-base sm:text-lg border-b-4 border-emerald-700 shrink-0">
+                        下一題 ➔
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 畫面 3：結算畫面 -->
+        <section id="resultScreen" class="hidden w-full max-w-2xl bg-white rounded-3xl shadow-xl border-4 border-amber-300 p-7 sm:p-10 text-center">
+            <div class="text-4xl sm:text-5xl mb-3 flex justify-center gap-2">
+                <span id="star1">⭐</span>
+                <span id="star2">⭐</span>
+                <span id="star3">⭐</span>
+            </div>
+            <h2 id="resultTitle" class="text-2xl sm:text-3xl font-black text-slate-800 mb-2">挑戰完成！</h2>
+            <p id="resultEncouragement" class="text-slate-500 font-medium mb-6 text-sm sm:text-base">
+                你對公因數與最大公因數的掌握越來越熟練了！
+            </p>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-7">
+                <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3">
+                    <span class="text-xs text-sky-600 font-bold block mb-1">本局得分</span>
+                    <span id="finalSessionScore" class="text-xl sm:text-2xl font-black text-sky-800">0 分</span>
+                </div>
+                <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3">
+                    <span class="text-xs text-emerald-600 font-bold block mb-1">目前可用積分</span>
+                    <span id="finalTotalPoints" class="text-xl sm:text-2xl font-black text-emerald-700">0 分</span>
+                </div>
+                <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3">
+                    <span class="text-xs text-amber-600 font-bold block mb-1">點擊準確率</span>
+                    <span id="finalAccuracy" class="text-xl sm:text-2xl font-black text-amber-700">100%</span>
+                </div>
+                <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-3">
+                    <span class="text-xs text-indigo-600 font-bold block mb-1">最高連對</span>
+                    <span id="finalMaxStreak" class="text-xl sm:text-2xl font-black text-indigo-700">0 題</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="openShopModal()" class="btn-3d bg-gradient-to-r from-pink-500 to-amber-500 hover:from-pink-600 hover:to-amber-600 text-white font-black px-6 py-3.5 rounded-2xl text-base border-b-4 border-pink-700">
+                    🎁 前往文具閃卡商店
+                </button>
+                <button onclick="replayCurrentMode()" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-black px-6 py-3.5 rounded-2xl text-base border-b-4 border-sky-700">
+                    🔄 再玩一次
+                </button>
+                <button onclick="returnToMenu()" class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-700 font-black px-6 py-3.5 rounded-2xl text-base border-b-4 border-slate-300">
+                    🏠 返回主選單
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="w-full max-w-5xl text-center text-xs text-slate-500 font-medium mt-4 py-2">
+        香港小學四年級數學科 • 因數、公因數與最大公因數 (H.C.F.) 互動練習
+    </footer>
+
+    <!-- ==========================================
+         彈出視窗：文具閃卡商店 & 我的閃卡圖鑑
+         ========================================== -->
+    <div id="shopModal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-white w-full max-w-4xl rounded-3xl shadow-2xl border-4 border-pink-300 overflow-hidden my-auto max-h-[92vh] flex flex-col">
+            <!-- 商店頂部標題列 -->
+            <div class="bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 p-4 sm:p-5 text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-3xl">🎁</span>
+                    <div>
+                        <h3 class="text-xl sm:text-2xl font-black">文具閃卡禮品商店</h3>
+                        <p class="text-xs sm:text-sm text-pink-100 font-bold">滿 100 分兌換閃亮文具卡 • 滿 1200 分換終極皇冠大獎！</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="bg-white/20 backdrop-blur px-3.5 py-1.5 rounded-2xl text-right">
+                        <span class="text-[11px] block font-bold text-amber-100">可用積分</span>
+                        <span id="modalPointsDisplay" class="text-lg sm:text-xl font-black">0 分</span>
+                    </div>
+                    <button onclick="closeShopModal()" class="bg-white/20 hover:bg-white/30 text-white rounded-2xl p-2 font-black text-xl leading-none">
+                        ✕
+                    </button>
+                </div>
+            </div>
+
+            <!-- 商店 / 圖鑑 切換分頁 -->
+            <div class="flex border-b-2 border-slate-100 bg-slate-50 px-4 pt-3 gap-2 shrink-0">
+                <button id="tabShopBtn" onclick="switchShopTab('shop')" class="px-5 py-2.5 rounded-t-2xl font-black text-sm sm:text-base bg-white text-pink-600 border-t-2 border-x-2 border-pink-200 -mb-0.5">
+                    🛒 兌換文具閃卡
+                </button>
+                <button id="tabAlbumBtn" onclick="switchShopTab('album')" class="px-5 py-2.5 rounded-t-2xl font-black text-sm sm:text-base text-slate-500 hover:text-slate-700">
+                    📖 我的閃卡圖鑑 (<span id="albumCountTab">0</span>/8)
+                </button>
+            </div>
+
+            <!-- 商店內部提示訊息條 -->
+            <div id="shopToast" class="hidden mx-4 mt-3 px-4 py-2.5 rounded-2xl text-sm font-black text-center shrink-0"></div>
+
+            <!-- 可捲動內容區 -->
+            <div class="p-4 sm:p-6 overflow-y-auto space-y-6 flex-grow">
+                
+                <!-- 分頁 A：商店兌換區 -->
+                <div id="shopTabContent" class="space-y-6">
+                    <!-- 1200 分終極大獎專區 -->
+                    <div class="bg-gradient-to-r from-amber-100 via-yellow-100 to-pink-100 border-4 border-amber-400 rounded-3xl p-5 relative overflow-hidden">
+                        <div class="flex flex-col md:flex-row items-center justify-between gap-4 relative z-10">
+                            <div class="flex items-center gap-4 text-center md:text-left flex-col sm:flex-row">
+                                <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-400 to-pink-500 flex items-center justify-center text-5xl shadow-lg border-2 border-white shrink-0 ultimate-glow">
+                                    👑
+                                </div>
+                                <div>
+                                    <div class="inline-block bg-amber-500 text-white text-xs font-black px-3 py-0.5 rounded-full mb-1">
+                                        ULTRA SSR • 終極榮譽大獎
+                                    </div>
+                                    <h4 class="text-xl sm:text-2xl font-black text-amber-900">至尊黃金文具皇冠寶箱閃卡</h4>
+                                    <p class="text-xs sm:text-sm text-amber-800 font-medium mt-1">
+                                        集齊 <strong>1200 積分</strong>（三關各 400 分滿分）即可兌換！內含全套黃金文具套裝與數學小博士榮譽閃卡！
+                                    </p>
+                                </div>
+                            </div>
+                            <button id="redeemUltimateBtn" onclick="redeemUltimatePrize()" class="btn-3d shrink-0 bg-gradient-to-r from-amber-500 to-pink-500 hover:from-amber-600 hover:to-pink-600 disabled:opacity-50 text-white font-black px-6 py-3.5 rounded-2xl text-base border-b-4 border-amber-800">
+                                👑 1200 分兌換大獎
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 100 分隨機抽盲盒橫幅 -->
+                    <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="text-3xl">🎲</span>
+                            <div>
+                                <h4 class="font-black text-indigo-950 text-base">幸運文具閃卡盲盒（隨機抽取）</h4>
+                                <p class="text-xs text-indigo-700 font-medium">只需 100 積分，隨機抽出一張精美閃亮文具卡！</p>
+                            </div>
+                        </div>
+                        <button onclick="drawRandomCard()" class="btn-3d w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-black px-5 py-2.5 rounded-2xl text-sm border-b-4 border-indigo-900 shrink-0">
+                            ✨ 100 分抽一張閃卡
+                        </button>
+                    </div>
+
+                    <!-- 8 款文具閃卡自選貨架 -->
+                    <div>
+                        <h4 class="font-black text-slate-700 text-base mb-3 flex items-center gap-2">
+                            <span>🖍️</span>
+                            <span>自選文具閃卡系列（每張 100 積分）</span>
+                        </h4>
+                        <div id="shopCardsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                            <!-- 動態渲染 8 張文具閃卡 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 分頁 B：我的閃卡圖鑑 -->
+                <div id="albumTabContent" class="hidden space-y-5">
+                    <div id="ultimateOwnedBanner" class="hidden bg-gradient-to-r from-amber-400 via-orange-400 to-pink-500 text-white rounded-3xl p-5 text-center shadow-lg">
+                        <div class="text-5xl mb-2">👑✨🏆</div>
+                        <h4 class="text-xl sm:text-2xl font-black">榮譽殿堂：已獲得《至尊黃金文具皇冠寶箱閃卡》！</h4>
+                        <p class="text-sm text-amber-50 font-bold mt-1">你是名副其實的小四數學公因數小博士！</p>
+                    </div>
+
+                    <div id="albumCardsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                        <!-- 動態渲染已收集與未解鎖閃卡 -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         彈出視窗：獲得閃卡 / 終極大獎慶祝特效視窗
+         ========================================== -->
+    <div id="rewardRevealModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 text-center border-4 border-amber-300 shadow-2xl transform transition-all">
+            <div id="revealHeaderBadge" class="inline-block bg-pink-100 text-pink-700 font-black px-4 py-1 rounded-full text-xs mb-3">
+                🎉 恭喜獲得新文具閃卡！
+            </div>
+            
+            <!-- 閃卡本體展示 -->
+            <div id="revealCardBox" class="holo-card mx-auto w-56 rounded-3xl p-5 text-white shadow-xl border-4 border-white mb-5 bg-gradient-to-br from-sky-400 to-indigo-600">
+                <div id="revealCardRarity" class="text-xs font-black uppercase tracking-wider bg-black/20 rounded-full px-3 py-0.5 inline-block mb-2">
+                    SR 閃卡
+                </div>
+                <div id="revealCardIcon" class="text-6xl my-3 drop-shadow-md">✏️</div>
+                <h4 id="revealCardName" class="text-xl font-black mb-1">閃亮彩虹鉛筆</h4>
+                <p id="revealCardDesc" class="text-xs text-white/90 font-medium">寫出最整齊的短除法算式！</p>
+            </div>
+
+            <button onclick="closeRevealModal()" class="btn-3d w-full bg-emerald-500 hover:bg-emerald-600 text-white font-black py-3 rounded-2xl text-base border-b-4 border-emerald-700">
+                收進閃卡圖鑑 ✨
+            </button>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         彈出視窗：學生班別與學號登入視窗 (每次進入遊戲必填)
+         ========================================== -->
+    <div id="loginModal" class="fixed inset-0 z-40 bg-slate-900/75 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border-4 border-sky-300 p-6 sm:p-8 text-center">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-sky-100 text-4xl mb-3 shadow-inner">
+                🎒
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black text-sky-950 mb-1">歡迎來到數學大挑戰！</h2>
+            <p class="text-slate-500 text-sm font-bold mb-5">請先輸入你的「班別」與「學號」開始記錄積分</p>
+
+            <div id="loginErrorMsg" class="hidden mb-4 bg-rose-100 border-2 border-rose-300 text-rose-800 text-xs sm:text-sm font-black px-4 py-2.5 rounded-2xl">
+                請選擇班別並輸入有效的學號（1 - 50）！
+            </div>
+
+            <form onsubmit="handleStudentLogin(event)" class="space-y-4 text-left">
+                <div>
+                    <label for="studentClassInput" class="block text-sm font-black text-slate-700 mb-1.5">🏫 班別 (Class)</label>
+                    <select id="studentClassInput" class="w-full bg-slate-50 border-2 border-sky-200 focus:border-sky-500 focus:outline-none rounded-2xl px-4 py-3 text-base font-black text-slate-800">
+                        <option value="4A">4A 班</option>
+                        <option value="4B">4B 班</option>
+                        <option value="4C">4C 班</option>
+                        <option value="4D">4D 班</option>
+                        <option value="4E">4E 班</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="studentNumberInput" class="block text-sm font-black text-slate-700 mb-1.5">🔢 學號 (Student No.)</label>
+                    <input id="studentNumberInput" type="number" min="1" max="50" placeholder="例如：12" required class="w-full bg-slate-50 border-2 border-sky-200 focus:border-sky-500 focus:outline-none rounded-2xl px-4 py-3 text-base font-black text-slate-800" />
+                </div>
+
+                <button type="submit" class="btn-3d w-full bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white font-black py-3.5 rounded-2xl text-lg border-b-4 border-indigo-800 mt-2">
+                    🚀 進入遊戲
+                </button>
+            </form>
+
+            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-bold">
+                <span>系統會自動按班別及學號保存成績</span>
+                <button type="button" onclick="openTeacherAuthModal()" class="text-indigo-600 hover:underline font-black flex items-center gap-1">
+                    <span>👩‍🏫 老師統計入口</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         彈出視窗：老師專用密碼驗證視窗 (密碼：777Teacher)
+         ========================================== -->
+    <div id="teacherAuthModal" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border-4 border-slate-700 p-6 sm:p-7 text-center">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-100 text-4xl mb-3 shadow-inner">
+                🔐
+            </div>
+            <h3 class="text-xl sm:text-2xl font-black text-slate-800 mb-1">老師專用統計後台</h3>
+            <p class="text-slate-500 text-xs sm:text-sm font-bold mb-4">請輸入老師驗證密碼以檢視全班成績統計</p>
+
+            <div id="teacherAuthError" class="hidden mb-3 bg-rose-100 border-2 border-rose-300 text-rose-700 text-xs sm:text-sm font-black px-3 py-2 rounded-2xl">
+                密碼錯誤，請重新輸入！
+            </div>
+
+            <form onsubmit="verifyTeacherPassword(event)" class="space-y-4 text-left">
+                <div>
+                    <label for="teacherPasswordInput" class="block text-xs font-black text-slate-600 mb-1.5">🔑 驗證密碼</label>
+                    <input id="teacherPasswordInput" type="password" autocomplete="off" placeholder="請輸入老師密碼..." required class="w-full bg-slate-50 border-2 border-slate-300 focus:border-slate-700 focus:outline-none rounded-2xl px-4 py-3 text-base font-black text-slate-800" />
+                </div>
+
+                <div class="flex gap-2.5 pt-1">
+                    <button type="button" onclick="closeTeacherAuthModal()" class="btn-3d w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-black py-3 rounded-2xl text-sm border-b-4 border-slate-300">
+                        取消
+                    </button>
+                    <button type="submit" class="btn-3d w-2/3 bg-slate-800 hover:bg-slate-900 text-white font-black py-3 rounded-2xl text-sm border-b-4 border-slate-950">
+                        確認進入 ➔
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         彈出視窗：老師版本統計與排行榜後台
+         ========================================== -->
+    <div id="teacherModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-white w-full max-w-5xl rounded-3xl shadow-2xl border-4 border-slate-700 overflow-hidden my-auto max-h-[92vh] flex flex-col">
+            <!-- 老師後台頂部標題列 -->
+            <div class="bg-slate-800 p-4 sm:p-5 text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-3">
+                    <span class="text-3xl">👩‍🏫</span>
+                    <div>
+                        <h3 class="text-xl sm:text-2xl font-black">老師統計後台 • 學生成績排行榜</h3>
+                        <p class="text-xs sm:text-sm text-slate-300 font-bold">即時統計各班同學在三關的累積分數（每關上限 400 分，總分上限 1200 分）</p>
+                    </div>
+                </div>
+                <button onclick="closeTeacherModal()" class="bg-white/15 hover:bg-white/25 text-white rounded-2xl p-2 font-black text-xl leading-none">
+                    ✕
+                </button>
+            </div>
+
+            <!-- 統計數據與操作列 -->
+            <div class="p-4 sm:p-6 overflow-y-auto space-y-5 flex-grow bg-slate-50">
+                <!-- 4 張核心數據卡片 -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <div class="bg-white border-2 border-slate-200 rounded-2xl p-4 shadow-sm">
+                        <span class="text-xs font-bold text-slate-500 block">參與學生人數</span>
+                        <span id="kpiTotalStudents" class="text-2xl sm:text-3xl font-black text-slate-800 mt-1 block">0 人</span>
+                    </div>
+                    <div class="bg-white border-2 border-amber-300 rounded-2xl p-4 shadow-sm">
+                        <span class="text-xs font-bold text-amber-600 block">🏆 最高分同學</span>
+                        <span id="kpiTopStudent" class="text-lg sm:text-xl font-black text-amber-700 mt-1 block">尚無紀錄</span>
+                    </div>
+                    <div class="bg-white border-2 border-sky-200 rounded-2xl p-4 shadow-sm">
+                        <span class="text-xs font-bold text-sky-600 block">全體平均總分</span>
+                        <span id="kpiAvgScore" class="text-2xl sm:text-3xl font-black text-sky-700 mt-1 block">0 分</span>
+                    </div>
+                    <div class="bg-white border-2 border-pink-200 rounded-2xl p-4 shadow-sm">
+                        <span class="text-xs font-bold text-pink-600 block">👑 達成 1200 分人數</span>
+                        <span id="kpiUltimateCount" class="text-2xl sm:text-3xl font-black text-pink-600 mt-1 block">0 人</span>
+                    </div>
+                </div>
+
+                <!-- 篩選、排序與匯出工具列 -->
+                <div class="bg-white border-2 border-slate-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                        <div class="flex items-center gap-1.5">
+                            <label for="teacherClassFilter" class="text-xs sm:text-sm font-black text-slate-700">篩選班別：</label>
+                            <select id="teacherClassFilter" onchange="renderTeacherDashboard()" class="bg-slate-50 border-2 border-slate-200 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-black text-slate-800">
+                                <option value="ALL">全部班別</option>
+                                <option value="4A">4A 班</option>
+                                <option value="4B">4B 班</option>
+                                <option value="4C">4C 班</option>
+                                <option value="4D">4D 班</option>
+                                <option value="4E">4E 班</option>
+                            </select>
+                        </div>
+
+                        <div class="flex items-center gap-1.5">
+                            <label for="teacherSortSelect" class="text-xs sm:text-sm font-black text-slate-700">排序方式：</label>
+                            <select id="teacherSortSelect" onchange="renderTeacherDashboard()" class="bg-slate-50 border-2 border-slate-200 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-black text-slate-800">
+                                <option value="score_desc">總累積分數（由高至低）</option>
+                                <option value="class_asc">班別及學號（由小至大）</option>
+                                <option value="recent_desc">最近遊玩時間</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="exportTeacherCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-3.5 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 shadow-sm">
+                            <span>📥</span>
+                            <span>匯出 CSV 成績表</span>
+                        </button>
+                        <button id="clearRecordsBtn" onclick="handleClearRecordsClick()" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-black px-3.5 py-2 rounded-xl text-xs sm:text-sm">
+                            🗑️ 清除全部紀錄
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 排行榜表格 -->
+                <div class="bg-white border-2 border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 text-xs sm:text-sm font-black border-b-2 border-slate-200">
+                                    <th class="py-3 px-3 text-center">排名</th>
+                                    <th class="py-3 px-3">班別</th>
+                                    <th class="py-3 px-3">學號</th>
+                                    <th class="py-3 px-3 text-center">第一關<br><span class="text-[10px] text-slate-400">(上限400)</span></th>
+                                    <th class="py-3 px-3 text-center">第二關<br><span class="text-[10px] text-slate-400">(上限400)</span></th>
+                                    <th class="py-3 px-3 text-center">第三關<br><span class="text-[10px] text-slate-400">(上限400)</span></th>
+                                    <th class="py-3 px-3 text-center text-indigo-700">總累積分數<br><span class="text-[10px] text-indigo-400">(滿分1200)</span></th>
+                                    <th class="py-3 px-3 text-center">已換閃卡</th>
+                                    <th class="py-3 px-3 text-center">終極大獎</th>
+                                    <th class="py-3 px-3 text-center">遊玩次數</th>
+                                </tr>
+                            </thead>
+                            <tbody id="teacherLeaderboardBody" class="divide-y divide-slate-100 text-xs sm:text-sm font-bold text-slate-700">
+                                <!-- 動態渲染學生統計列表 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 遊戲核心邏輯 JavaScript -->
+    <script>
+        // ==========================================
+        // 1. 遊戲狀態、文具閃卡資料庫與多學生資料庫儲存
+        // ==========================================
+        const TOTAL_QUESTIONS = 10;          // 每次關卡固定 10 題
+        const STAGE_SCORE_CAP = 400;         // 每關最高累積分數上限 400 分
+        const ULTIMATE_PRIZE_COST = 1200;    // 終極大獎兌換門檻 1200 分
+        const MAX_QUESTION_SCORE = 20;       // 每題答對最高只能獲得 20 分
+        const TEACHER_PASSCODE = '777Teacher'; // 老師統計後台專用密碼
+        const STUDENTS_DB_KEY = 'p4_math_hcf_students_db_v3';
+
+        // 8 款精美文具閃卡圖鑑資料
+        const STATIONERY_CARDS = [
+            {
+                id: 'pencil_rainbow',
+                name: '閃亮彩虹鉛筆',
+                rarity: 'R 閃卡',
+                icon: '✏️',
+                gradient: 'from-rose-400 via-amber-400 to-emerald-400',
+                border: 'border-amber-200',
+                desc: '寫出最整齊的短除法算式，計算零失誤！'
+            },
+            {
+                id: 'eraser_magic',
+                name: '魔法自動擦膠',
+                rarity: 'R 閃卡',
+                icon: '🧼',
+                gradient: 'from-sky-400 to-cyan-500',
+                border: 'border-sky-200',
+                desc: '輕輕一擦，把所有計算小錯誤通通變不見！'
+            },
+            {
+                id: 'ruler_golden',
+                name: '黃金比例間尺',
+                rarity: 'SR 閃卡',
+                icon: '📏',
+                gradient: 'from-amber-400 to-orange-500',
+                border: 'border-yellow-200',
+                desc: '精準量度每一個因數，絕不遺漏任何數字！'
+            },
+            {
+                id: 'highlighter_star',
+                name: '星空螢光筆',
+                rarity: 'SR 閃卡',
+                icon: '🖍️',
+                gradient: 'from-fuchsia-500 to-purple-600',
+                border: 'border-fuchsia-200',
+                desc: '一劃即標出兩個數共同擁有的公因數！'
+            },
+            {
+                id: 'notebook_wisdom',
+                name: '智慧解題筆記本',
+                rarity: 'SR 閃卡',
+                icon: '📒',
+                gradient: 'from-emerald-400 to-teal-600',
+                border: 'border-emerald-200',
+                desc: '記載小四數學秘笈的閃耀筆記本！'
+            },
+            {
+                id: 'pencilcase_space',
+                name: '超能太空筆袋',
+                rarity: 'SSR 閃卡',
+                icon: '🚀',
+                gradient: 'from-indigo-500 via-blue-600 to-cyan-500',
+                border: 'border-indigo-200',
+                desc: '裝滿數學超能力的夢幻太空文具盒！'
+            },
+            {
+                id: 'tape_lucky',
+                name: '幸運星改正帶',
+                rarity: 'SSR 閃卡',
+                icon: '🌟',
+                gradient: 'from-pink-500 to-rose-600',
+                border: 'border-pink-200',
+                desc: '帶來滿滿好運氣，挑戰最大公因數必勝！'
+            },
+            {
+                id: 'palette_dream',
+                name: '夢幻彩虹水彩組',
+                rarity: 'SSR 閃卡',
+                icon: '🎨',
+                gradient: 'from-violet-500 via-pink-500 to-amber-500',
+                border: 'border-purple-200',
+                desc: '為數學世界塗上最繽紛閃亮的色彩！'
+            }
+        ];
+
+        // 遊戲進行中變數
+        let currentMode = 'factors';
+        let sessionScore = 0;
+        let currentQuestionIndex = 0;
+        let streak = 0;
+        let maxStreak = 0;
+        let totalClicks = 0;
+        let correctClicks = 0;
+        let soundEnabled = true;
+        let questionPool = [];
+        let currentQuestion = null;
+        let foundTargets = new Set();
+        let currentQuestionEarned = 0; // 追蹤目前這一道題目已獲得的加分（上限 20 分）
+
+        // 當前登入學生資料結構
+        let currentStudentKey = null; // 例如 "4A-12"
+        let allStudentsDB = {};       // 儲存所有學生的記錄 { "4A-12": { ... } }
+
+        function createDefaultStudentRecord(studentClass, studentNumber) {
+            return {
+                studentClass: studentClass,
+                studentNumber: parseInt(studentNumber, 10),
+                stageScores: {
+                    factors: 0,         // 第一關累積分數 (上限 400)
+                    common_factors: 0,  // 第二關累積分數 (上限 400)
+                    hcf: 0              // 第三關累積分數 (上限 400)
+                },
+                availablePoints: 0,     // 商店可用積分（賺取時同步增加，兌換閃卡時扣除）
+                ownedCards: {},         // { cardId: count }
+                hasUltimatePrize: false,// 是否已兌換 1200 分終極大獎
+                playCount: 0,           // 遊玩次數
+                lastPlayed: new Date().toISOString()
+            };
+        }
+
+        // 取得當前學生物件
+        function getCurrentStudent() {
+            if (currentStudentKey && allStudentsDB[currentStudentKey]) {
+                return allStudentsDB[currentStudentKey];
+            }
+            return createDefaultStudentRecord('4A', 1);
+        }
+
+        // 計算學生三關總累積分數 (最高 1200 分)
+        function getStudentTotalEarnedScore(student) {
+            const s = student.stageScores || { factors: 0, common_factors: 0, hcf: 0 };
+            return (s.factors || 0) + (s.common_factors || 0) + (s.hcf || 0);
+        }
+
+        // 讀取全部學生資料庫
+        function loadAllStudentsDB() {
+            try {
+                const raw = localStorage.getItem(STUDENTS_DB_KEY);
+                if (raw) {
+                    allStudentsDB = JSON.parse(raw);
+                }
+            } catch (e) {
+                console.warn('讀取學生資料庫失敗:', e);
+            }
+        }
+
+        // 儲存全部學生資料庫
+        function saveAllStudentsDB() {
+            try {
+                localStorage.setItem(STUDENTS_DB_KEY, JSON.stringify(allStudentsDB));
+            } catch (e) {
+                console.warn('儲存學生資料庫失敗:', e);
+            }
+            updateGlobalPointsUI();
+        }
+
+        // 處理學生登入表單送出
+        function handleStudentLogin(event) {
+            event.preventDefault();
+            initAudio();
+            const classVal = document.getElementById('studentClassInput').value.trim();
+            const numVal = parseInt(document.getElementById('studentNumberInput').value, 10);
+            const errEl = document.getElementById('loginErrorMsg');
+
+            if (!classVal || isNaN(numVal) || numVal < 1 || numVal > 50) {
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            errEl.classList.add('hidden');
+            const key = `${classVal}-${numVal}`;
+            currentStudentKey = key;
+
+            if (!allStudentsDB[key]) {
+                allStudentsDB[key] = createDefaultStudentRecord(classVal, numVal);
+            }
+            allStudentsDB[key].lastPlayed = new Date().toISOString();
+            saveAllStudentsDB();
+
+            document.getElementById('loginModal').classList.add('hidden');
+            returnToMenu();
+            updateGlobalPointsUI();
+        }
+
+        // 開啟切換學生登入視窗
+        function openLoginModal() {
+            const student = getCurrentStudent();
+            if (currentStudentKey) {
+                document.getElementById('studentClassInput').value = student.studentClass;
+                document.getElementById('studentNumberInput').value = student.studentNumber;
+            }
+            document.getElementById('loginErrorMsg').classList.add('hidden');
+            document.getElementById('loginModal').classList.remove('hidden');
+        }
+
+        // 更新全站積分、每關 400 分上限進度與 1200 分終極大獎進度 UI
+        function updateGlobalPointsUI() {
+            const student = getCurrentStudent();
+            const pts = student.availablePoints;
+            const totalEarned = getStudentTotalEarnedScore(student);
+
+            // 更新頂部學生班別學號顯示
+            const studentBadge = document.getElementById('currentStudentBadge');
+            if (studentBadge) {
+                studentBadge.textContent = currentStudentKey
+                    ? `${student.studentClass} 班 ${student.studentNumber} 號`
+                    : '未登入';
+            }
+
+            document.getElementById('totalPointsDisplay').textContent = pts;
+            const modalPts = document.getElementById('modalPointsDisplay');
+            if (modalPts) modalPts.textContent = `${pts} 分`;
+
+            // 商店可兌換紅點提示 (滿 100 分即顯示)
+            const shopReadyBadge = document.getElementById('shopReadyBadge');
+            if (pts >= 100) {
+                shopReadyBadge.classList.remove('hidden');
+            } else {
+                shopReadyBadge.classList.add('hidden');
+            }
+
+            // 更新三關各自 400 分累積進度標籤
+            const s1 = student.stageScores.factors || 0;
+            const s2 = student.stageScores.common_factors || 0;
+            const s3 = student.stageScores.hcf || 0;
+            const b1 = document.getElementById('stage1ProgressBadge');
+            const b2 = document.getElementById('stage2ProgressBadge');
+            const b3 = document.getElementById('stage3ProgressBadge');
+            if (b1) b1.textContent = s1 >= STAGE_SCORE_CAP ? `400 / 400 分 (已滿分)` : `${s1} / 400 分`;
+            if (b2) b2.textContent = s2 >= STAGE_SCORE_CAP ? `400 / 400 分 (已滿分)` : `${s2} / 400 分`;
+            if (b3) b3.textContent = s3 >= STAGE_SCORE_CAP ? `400 / 400 分 (已滿分)` : `${s3} / 400 分`;
+
+            // 更新遊戲進行畫面中的本關上限徽章
+            const stageCapBadge = document.getElementById('stageCapBadge');
+            if (stageCapBadge) {
+                const curStageEarned = student.stageScores[currentMode] || 0;
+                stageCapBadge.textContent = curStageEarned >= STAGE_SCORE_CAP
+                    ? `本關累積：400 / 400 分 (已達上限)`
+                    : `本關累積：${curStageEarned} / 400 分`;
+            }
+
+            // 更新主選單 1200 分終極大獎進度條
+            const progressPct = Math.min(100, Math.round((totalEarned / ULTIMATE_PRIZE_COST) * 100));
+            const progressBar = document.getElementById('ultimateProgressBar');
+            const progressText = document.getElementById('ultimateProgressText');
+            if (progressBar && progressText) {
+                progressBar.style.width = `${progressPct}%`;
+                if (student.hasUltimatePrize) {
+                    progressText.textContent = `👑 已達成 1200 分並解鎖終極大獎！(總累積 ${totalEarned} 分)`;
+                } else if (pts >= ULTIMATE_PRIZE_COST) {
+                    progressText.textContent = `🎉 已滿 ${pts} 分！快去商店兌換 1200 分終極大獎！`;
+                } else {
+                    progressText.textContent = `三關總累積 ${totalEarned} / 1200 分 (可用積分 ${pts} 分)`;
+                }
+            }
+
+            // 更新已收集閃卡數量
+            const uniqueOwned = Object.keys(student.ownedCards).filter(id => student.ownedCards[id] > 0).length;
+            const collectedBadge = document.getElementById('collectedCountBadge');
+            const albumCountTab = document.getElementById('albumCountTab');
+            if (collectedBadge) collectedBadge.textContent = uniqueOwned;
+            if (albumCountTab) albumCountTab.textContent = uniqueOwned;
+        }
+
+        // ==========================================
+        // 3. 數學運算工具與 2~100 完整題庫生成器
+        //    核心規則：
+        //    1) 出題範圍為 2 至 100（包含各種合數與質數）
+        //    2) 選項卡片總數必須 >= 正確答案數量 * 2（例如 12 個因數 -> 至少 24 張選項卡）
+        //    3) 單題答對最高只能獲得 20 分（須找齊全部正確答案才過關）
+        // ==========================================
+        function getFactors(n) {
+            const factors = [];
+            for (let i = 1; i <= n; i++) {
+                if (n % i === 0) factors.push(i);
+            }
+            return factors;
+        }
+
+        function getCommonFactors(a, b) {
+            const limit = Math.min(a, b);
+            const common = [];
+            for (let i = 1; i <= limit; i++) {
+                if (a % i === 0 && b % i === 0) common.push(i);
+            }
+            return common;
+        }
+
+        function getHCF(a, b) {
+            while (b !== 0) {
+                let temp = b;
+                b = a % b;
+                a = temp;
+            }
+            return a;
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        // 輔助函式：補足干擾數字，確保總選項數 >= Math.max(6, targets.length * 2)
+        function fillDistractors(optionsSet, requiredTotal, preferredCandidates, maxRangeVal) {
+            for (const c of shuffleArray(preferredCandidates)) {
+                if (optionsSet.size >= requiredTotal) break;
+                if (c >= 1 && c <= 100 && !optionsSet.has(c)) {
+                    optionsSet.add(c);
+                }
+            }
+
+            // 優先在 [1, max(maxRangeVal, requiredTotal + 6)] 範圍內隨機挑選干擾項
+            const primaryUpper = Math.min(100, Math.max(maxRangeVal, requiredTotal + 6));
+            let guard = 0;
+            while (optionsSet.size < requiredTotal && guard < 600) {
+                guard++;
+                const d = randInt(1, primaryUpper);
+                if (!optionsSet.has(d)) {
+                    optionsSet.add(d);
+                }
+            }
+
+            // 若還未滿，從 1 至 100 完整範圍補足至 requiredTotal 張
+            guard = 0;
+            while (optionsSet.size < requiredTotal && guard < 1000) {
+                guard++;
+                const d = randInt(1, 100);
+                if (!optionsSet.has(d)) {
+                    optionsSet.add(d);
+                }
+            }
+        }
+
+        // 動態從 2 至 100 生成 10 題不重複題目
+        function generateQuestionPool(mode) {
+            const pool = [];
+            const usedSignatures = new Set();
+
+            if (mode === 'factors') {
+                // 經典高因數合數池（例如 60, 72, 84, 90, 96 有 12 個因數 -> 對應 24 張選項卡）
+                const richComposites = [12, 18, 20, 24, 28, 30, 32, 36, 40, 42, 45, 48, 50, 54, 56, 60, 64, 72, 75, 80, 84, 90, 96, 100];
+
+                let safety = 0;
+                while (pool.length < TOTAL_QUESTIONS && safety < 3000) {
+                    safety++;
+                    // 前 6 題優先從豐富合數中隨機抽取（包含 12 個因數的題目），後 4 題從 2 至 100 全範圍隨機抽取
+                    const n = (pool.length < 6)
+                        ? richComposites[randInt(0, richComposites.length - 1)]
+                        : randInt(2, 100);
+
+                    if (usedSignatures.has(n)) continue;
+                    usedSignatures.add(n);
+
+                    const targets = getFactors(n);
+                    // 核心規則：選項總數必須 >= 正確答案數量的 2 倍（如 12 個因數 -> 至少 24 個選項）
+                    const requiredCards = Math.max(6, targets.length * 2);
+                    const optionsSet = new Set(targets);
+
+                    const preferred = [
+                        2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 18, 20, 21, 24, 25, 27, 28, 30, 32, 35, 36, 40, 42, 45, 48, 50, 60, 64, 72, 80, 90, 96,
+                        n - 1, n + 1, Math.floor(n / 2) + 1
+                    ];
+                    fillDistractors(optionsSet, requiredCards, preferred, n);
+
+                    pool.push({
+                        numbers: [n],
+                        targets: targets,
+                        options: shuffleArray(Array.from(optionsSet)),
+                        explanation: `${n} 的所有因數是：${targets.join(', ')}（共 ${targets.length} 個；選項共 ${optionsSet.size} 張，本題最高得 20 分）。`
+                    });
+                }
+
+            } else if (mode === 'common_factors') {
+                // 第二關：從 4 至 100 隨機抽出兩個不同數字（包含豐富公因數組合如 48 與 96、60 與 90 等）
+                const richPairs = [
+                    [24, 36], [36, 48], [48, 60], [36, 72], [48, 72],
+                    [60, 72], [60, 84], [60, 90], [48, 96], [72, 96],
+                    [40, 60], [45, 90], [54, 72], [64, 96], [50, 100]
+                ];
+
+                let safety = 0;
+                while (pool.length < TOTAL_QUESTIONS && safety < 5000) {
+                    safety++;
+                    let a, b;
+                    if (pool.length < 4 && Math.random() < 0.7) {
+                        const pair = richPairs[randInt(0, richPairs.length - 1)];
+                        a = pair[0];
+                        b = pair[1];
+                    } else {
+                        a = randInt(4, 100);
+                        b = randInt(4, 100);
+                    }
+                    if (a === b) continue;
+
+                    const sig = a < b ? `${a}-${b}` : `${b}-${a}`;
+                    if (usedSignatures.has(sig)) continue;
+
+                    const targets = getCommonFactors(a, b);
+                    if (targets.length < 2) continue; // 確保至少有 2 個公因數
+                    usedSignatures.add(sig);
+
+                    const factorsA = getFactors(a);
+                    const factorsB = getFactors(b);
+                    // 核心規則：選項總數 >= 正確答案數量的 2 倍
+                    const requiredCards = Math.max(6, targets.length * 2);
+                    const optionsSet = new Set(targets);
+
+                    // 優先加入「只是其中一個數的因數（非公因數）」作為高質量干擾項
+                    const singleFactors = [...new Set([...factorsA, ...factorsB])].filter(x => !targets.includes(x));
+                    fillDistractors(optionsSet, requiredCards, singleFactors, Math.max(a, b));
+
+                    pool.push({
+                        numbers: [a, b],
+                        targets: targets,
+                        options: shuffleArray(Array.from(optionsSet)),
+                        explanation: `${a} 的因數：${factorsA.join(', ')}；${b} 的因數：${factorsB.join(', ')}。共同的公因數是：${targets.join(', ')}（共 ${targets.length} 個，選項共 ${optionsSet.size} 張）。`
+                    });
+                }
+
+            } else if (mode === 'hcf') {
+                // 第三關：從 4 至 100 隨機抽出兩個不同數字（最大公因數 > 1），目標 1 個（選項至少 6 張 >= 2 倍）
+                let safety = 0;
+                while (pool.length < TOTAL_QUESTIONS && safety < 5000) {
+                    safety++;
+                    const a = randInt(4, 100);
+                    const b = randInt(4, 100);
+                    if (a === b) continue;
+
+                    const sig = a < b ? `${a}-${b}` : `${b}-${a}`;
+                    if (usedSignatures.has(sig)) continue;
+
+                    const hcf = getHCF(a, b);
+                    if (hcf <= 1) continue;
+                    usedSignatures.add(sig);
+
+                    const common = getCommonFactors(a, b);
+                    const factorsA = getFactors(a);
+                    const factorsB = getFactors(b);
+                    const requiredCards = 6; // 1 個正確答案 -> 6 張選項卡（遠大於 2 倍）
+                    const optionsSet = new Set([hcf]);
+
+                    const preferred = [...common, ...factorsA, ...factorsB];
+                    fillDistractors(optionsSet, requiredCards, preferred, Math.max(a, b));
+
+                    pool.push({
+                        numbers: [a, b],
+                        targets: [hcf],
+                        options: shuffleArray(Array.from(optionsSet)),
+                        explanation: `${a} 和 ${b} 的公因數有 ${common.join(', ')}，其中最大公因數 (H.C.F.) 是 ${hcf}。`
+                    });
+                }
+            }
+            return pool;
+        }
+
+        // ==========================================
+        // 4. 遊戲流程控制與畫面渲染
+        // ==========================================
+        function startGame(mode) {
+            if (!currentStudentKey) {
+                openLoginModal();
+                return;
+            }
+            initAudio();
+            currentMode = mode;
+            sessionScore = 0;
+            currentQuestionIndex = 0;
+            streak = 0;
+            maxStreak = 0;
+            totalClicks = 0;
+            correctClicks = 0;
+
+            const student = getCurrentStudent();
+            student.playCount = (student.playCount || 0) + 1;
+            student.lastPlayed = new Date().toISOString();
+            saveAllStudentsDB();
+
+            questionPool = generateQuestionPool(mode);
+
+            document.getElementById('menuScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+
+            document.getElementById('homeBtn').classList.remove('hidden');
+            document.getElementById('progressBadge').classList.remove('hidden');
+            document.getElementById('sessionScoreBadge').classList.remove('hidden');
+
+            updateHeaderStats();
+            loadQuestion();
+        }
+
+        function replayCurrentMode() {
+            startGame(currentMode);
+        }
+
+        function returnToMenu() {
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('menuScreen').classList.remove('hidden');
+
+            document.getElementById('homeBtn').classList.add('hidden');
+            document.getElementById('progressBadge').classList.add('hidden');
+            document.getElementById('sessionScoreBadge').classList.add('hidden');
+            updateGlobalPointsUI();
+        }
+
+        function updateHeaderStats() {
+            const scoreEl = document.getElementById('scoreDisplay');
+            scoreEl.textContent = sessionScore;
+            if (sessionScore < 0) {
+                scoreEl.className = 'text-sm sm:text-base font-black text-rose-600';
+            } else {
+                scoreEl.className = 'text-sm sm:text-base font-black text-indigo-900';
+            }
+
+            document.getElementById('questionProgress').textContent = `${currentQuestionIndex + 1} / ${TOTAL_QUESTIONS}`;
+            document.getElementById('streakInlineBadge').textContent = `🔥 連對：${streak}`;
+            updateGlobalPointsUI();
+        }
+
+        function loadQuestion() {
+            currentQuestion = questionPool[currentQuestionIndex];
+            foundTargets.clear();
+            currentQuestionEarned = 0; // 重置本題已獲得分數
+
+            document.getElementById('feedbackBanner').classList.add('hidden');
+
+            const modeTag = document.getElementById('modeTag');
+            const promptEl = document.getElementById('questionPrompt');
+            const maxPtsBadge = document.getElementById('questionMaxPointsBadge');
+            const optionsHint = document.getElementById('optionsHintText');
+
+            maxPtsBadge.textContent = `本題得分：0 / ${MAX_QUESTION_SCORE} 分`;
+            optionsHint.textContent = `👇 共 ${currentQuestion.options.length} 張選項卡片（含 ${currentQuestion.targets.length} 個正確答案）• 每題答對最高 +20 分，點錯 -10 分`;
+
+            if (currentMode === 'factors') {
+                modeTag.textContent = '第一關：找出所有因數 (2~100)';
+                modeTag.className = 'bg-sky-100 text-sky-800 font-black px-4 py-1.5 rounded-full text-sm';
+                promptEl.innerHTML = '請點選出以下數字的 <span class="text-sky-600 underline decoration-wavy">所有因數</span>：';
+            } else if (currentMode === 'common_factors') {
+                modeTag.textContent = '第二關：尋找公因數 (4~100)';
+                modeTag.className = 'bg-indigo-100 text-indigo-800 font-black px-4 py-1.5 rounded-full text-sm';
+                promptEl.innerHTML = '請點選出這兩個數字的 <span class="text-indigo-600 underline decoration-wavy">所有公因數</span>：';
+            } else {
+                modeTag.textContent = '第三關：最大公因數 (H.C.F.)';
+                modeTag.className = 'bg-amber-100 text-amber-800 font-black px-4 py-1.5 rounded-full text-sm';
+                promptEl.innerHTML = '請點選出這兩個數字的 <span class="text-orange-600 underline decoration-wavy">最大公因數 (H.C.F.)</span>：';
+            }
+
+            const numContainer = document.getElementById('targetNumbersDisplay');
+            numContainer.innerHTML = '';
+            currentQuestion.numbers.forEach((num, idx) => {
+                if (idx > 0) {
+                    const andSpan = document.createElement('span');
+                    andSpan.className = 'text-2xl sm:text-3xl font-black text-slate-400';
+                    andSpan.textContent = '和';
+                    numContainer.appendChild(andSpan);
+                }
+                const badge = document.createElement('div');
+                badge.className = 'bg-white border-4 border-sky-400 shadow-md rounded-3xl px-7 py-2.5 sm:px-9 sm:py-3.5 text-4xl sm:text-5xl font-black text-sky-900 tracking-tight';
+                badge.textContent = num;
+                numContainer.appendChild(badge);
+            });
+
+            updateRemainingIndicator();
+
+            // 根據選項卡片總數動態調整響應式欄數（6 張用 3 欄；超過 6 張用 4~6 欄，24 張可整齊排成 4 行）
+            const grid = document.getElementById('optionsGrid');
+            grid.innerHTML = '';
+            const optCount = currentQuestion.options.length;
+            if (optCount <= 6) {
+                grid.className = 'grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 max-w-xl mx-auto';
+            } else if (optCount <= 16) {
+                grid.className = 'grid grid-cols-4 sm:grid-cols-4 md:grid-cols-5 gap-2.5 sm:gap-3 max-w-3xl mx-auto';
+            } else {
+                grid.className = 'grid grid-cols-4 sm:grid-cols-6 gap-2 sm:gap-2.5 max-w-4xl mx-auto';
+            }
+
+            currentQuestion.options.forEach(optVal => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const sizeClass = optCount > 16
+                    ? 'py-3 sm:py-3.5 text-xl sm:text-2xl'
+                    : 'py-4 sm:py-5 text-2xl sm:text-3xl';
+                btn.className = `btn-3d bg-white hover:bg-sky-50 border-2 border-slate-200 hover:border-sky-300 text-slate-800 rounded-2xl ${sizeClass} font-black flex items-center justify-center relative`;
+                btn.textContent = optVal;
+                btn.onclick = (e) => handleOptionClick(btn, optVal, e);
+                grid.appendChild(btn);
+            });
+        }
+
+        function updateRemainingIndicator() {
+            const remaining = currentQuestion.targets.length - foundTargets.size;
+            const box = document.getElementById('remainingBox');
+
+            if (remaining > 0) {
+                box.className = 'bg-amber-100 text-amber-900 font-black px-4 py-1.5 rounded-full text-sm flex items-center gap-1.5';
+                box.innerHTML = `<span>🎯 還需找出：</span><span id="remainingCount" class="text-lg text-orange-600">${remaining}</span><span>個</span>`;
+            } else {
+                box.className = 'bg-emerald-100 text-emerald-800 font-black px-4 py-1.5 rounded-full text-sm flex items-center gap-1.5';
+                box.innerHTML = '<span>✅ 本題已全部找出！</span>';
+            }
+        }
+
+        function showFloatingScore(text, isPositive, targetEl) {
+            const rect = targetEl.getBoundingClientRect();
+            const floater = document.createElement('div');
+            floater.className = `floating-score ${isPositive ? 'text-emerald-500' : 'text-rose-500'}`;
+            floater.textContent = text;
+            floater.style.left = `${rect.left + rect.width / 2 - 25}px`;
+            floater.style.top = `${rect.top - 10}px`;
+            document.body.appendChild(floater);
+
+            setTimeout(() => {
+                floater.remove();
+            }, 950);
+        }
+
+        function handleOptionClick(btn, value, event) {
+            if (btn.disabled) return;
+            totalClicks++;
+
+            const student = getCurrentStudent();
+            const isCorrect = currentQuestion.targets.includes(value);
+
+            if (isCorrect) {
+                streak++;
+                correctClicks++;
+                if (streak > maxStreak) maxStreak = streak;
+
+                // 1) 計算單題最高 20 分上限內的本次可加分數（若該題只有 1 個目標如 H.C.F.，答對直接得 20 分；若多個目標，每次 +10 分直至本題累計滿 20 分）
+                const questionRemainingQuota = Math.max(0, MAX_QUESTION_SCORE - currentQuestionEarned);
+                const baseStep = (currentQuestion.targets.length === 1) ? 20 : 10;
+                const questionStepAdd = Math.min(baseStep, questionRemainingQuota);
+
+                // 2) 再檢查該關卡是否已達到 400 分累積上限
+                const currentStageScore = student.stageScores[currentMode] || 0;
+                const stageRemainingCap = Math.max(0, STAGE_SCORE_CAP - currentStageScore);
+                const actualAdded = Math.min(questionStepAdd, stageRemainingCap);
+
+                currentQuestionEarned += questionStepAdd;
+                const maxPtsBadge = document.getElementById('questionMaxPointsBadge');
+                if (maxPtsBadge) {
+                    maxPtsBadge.textContent = `本題得分：${currentQuestionEarned} / ${MAX_QUESTION_SCORE} 分`;
+                }
+
+                if (actualAdded > 0) {
+                    sessionScore += actualAdded;
+                    student.stageScores[currentMode] = currentStageScore + actualAdded;
+                    student.availablePoints += actualAdded;
+                    showFloatingScore(`+${actualAdded}`, true, btn);
+                } else if (questionStepAdd === 0) {
+                    showFloatingScore(`✓ (本題已滿20分)`, true, btn);
+                } else {
+                    showFloatingScore(`+0 (本關已達400分上限)`, true, btn);
+                }
+
+                student.lastPlayed = new Date().toISOString();
+                saveAllStudentsDB();
+
+                foundTargets.add(value);
+                btn.disabled = true;
+                btn.classList.add('card-correct');
+                btn.innerHTML = `
+                    <span>${value}</span>
+                    <span class="absolute top-1 right-1.5 text-xs sm:text-sm">✅</span>
+                `;
+
+                playCorrectSound();
+                updateHeaderStats();
+                updateRemainingIndicator();
+
+                // 必須找齊該題所有正確答案（例如全部 12 個因數）才算完成該題
+                if (foundTargets.size === currentQuestion.targets.length) {
+                    completeCurrentQuestion();
+                }
+            } else {
+                // 點錯扣 10 分（本關累積分數與可用積分同步扣減，最低為 0）
+                sessionScore -= 10;
+                const currentStageScore = student.stageScores[currentMode] || 0;
+                student.stageScores[currentMode] = Math.max(0, currentStageScore - 10);
+                student.availablePoints = Math.max(0, student.availablePoints - 10);
+                streak = 0;
+
+                student.lastPlayed = new Date().toISOString();
+                saveAllStudentsDB();
+
+                btn.disabled = true;
+                btn.classList.add('card-wrong');
+                btn.innerHTML = `
+                    <span>${value}</span>
+                    <span class="absolute top-1 right-1.5 text-xs sm:text-sm">❌</span>
+                `;
+
+                playWrongSound();
+                showFloatingScore('-10', false, btn);
+                updateHeaderStats();
+            }
+        }
+
+        function completeCurrentQuestion() {
+            const allButtons = document.querySelectorAll('#optionsGrid button');
+            allButtons.forEach(b => {
+                if (!b.disabled) {
+                    b.disabled = true;
+                    b.classList.add('opacity-45');
+                }
+            });
+
+            playLevelClearSound();
+
+            const banner = document.getElementById('feedbackBanner');
+            const explanationEl = document.getElementById('feedbackExplanation');
+            const nextBtn = document.getElementById('nextQuestionBtn');
+
+            explanationEl.textContent = currentQuestion.explanation;
+            nextBtn.textContent = (currentQuestionIndex + 1 >= TOTAL_QUESTIONS) ? '查看挑戰成績 🏆' : '下一題 ➔';
+
+            banner.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex + 1 < TOTAL_QUESTIONS) {
+                currentQuestionIndex++;
+                updateHeaderStats();
+                loadQuestion();
+            } else {
+                showResultScreen();
+            }
+        }
+
+        function showResultScreen() {
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+
+            const student = getCurrentStudent();
+            const stageEarned = student.stageScores[currentMode] || 0;
+            const accuracy = totalClicks > 0 ? Math.round((correctClicks / totalClicks) * 100) : 100;
+
+            document.getElementById('finalSessionScore').textContent = `${sessionScore >= 0 ? '+' : ''}${sessionScore} 分`;
+            document.getElementById('finalTotalPoints').textContent = `${student.availablePoints} 分`;
+            document.getElementById('finalAccuracy').textContent = `${accuracy}%`;
+            document.getElementById('finalMaxStreak').textContent = `${maxStreak} 連對`;
+
+            const star1 = document.getElementById('star1');
+            const star2 = document.getElementById('star2');
+            const star3 = document.getElementById('star3');
+            const resultTitle = document.getElementById('resultTitle');
+            const encouragement = document.getElementById('resultEncouragement');
+
+            star1.className = 'star-active';
+            star2.className = accuracy >= 70 ? 'star-active' : 'opacity-25 grayscale';
+            star3.className = accuracy >= 90 ? 'star-active' : 'opacity-25 grayscale';
+
+            if (student.availablePoints >= ULTIMATE_PRIZE_COST) {
+                resultTitle.textContent = '太震撼了！已達到 1200 分終極目標！';
+                encouragement.textContent = '快點擊下方「前往文具閃卡商店」，領取你的 1200 分終極皇冠大獎吧！';
+            } else if (stageEarned >= STAGE_SCORE_CAP) {
+                resultTitle.textContent = '本關已達 400 分滿分上限！';
+                encouragement.textContent = '本關已拿滿 400 分！快去挑戰其他關卡累積至 1200 分，或到商店兌換文具閃卡！';
+            } else if (student.availablePoints >= 100) {
+                resultTitle.textContent = '挑戰成功！積分足夠換閃卡囉！';
+                encouragement.textContent = `本關累積 ${stageEarned} / 400 分，可用積分 ${student.availablePoints} 分，繼續向 1200 分終極大獎進發！`;
+            } else {
+                resultTitle.textContent = '完成 10 題挑戰！繼續加油！';
+                encouragement.textContent = `本關累積 ${stageEarned} / 400 分，再累積 ${100 - student.availablePoints} 分就可以兌換第一張精美文具閃卡囉！`;
+            }
+        }
+
+        // ==========================================
+        // 5. 文具閃卡商店、閃卡圖鑑與 1200 分終極大獎系統
+        // ==========================================
+        function openShopModal(initialTab = 'shop') {
+            initAudio();
+            document.getElementById('shopToast').classList.add('hidden');
+            updateGlobalPointsUI();
+            switchShopTab(initialTab);
+            document.getElementById('shopModal').classList.remove('hidden');
+        }
+
+        function closeShopModal() {
+            document.getElementById('shopModal').classList.add('hidden');
+        }
+
+        function switchShopTab(tab) {
+            const shopContent = document.getElementById('shopTabContent');
+            const albumContent = document.getElementById('albumTabContent');
+            const tabShopBtn = document.getElementById('tabShopBtn');
+            const tabAlbumBtn = document.getElementById('tabAlbumBtn');
+
+            if (tab === 'shop') {
+                shopContent.classList.remove('hidden');
+                albumContent.classList.add('hidden');
+                tabShopBtn.className = 'px-5 py-2.5 rounded-t-2xl font-black text-sm sm:text-base bg-white text-pink-600 border-t-2 border-x-2 border-pink-200 -mb-0.5';
+                tabAlbumBtn.className = 'px-5 py-2.5 rounded-t-2xl font-black text-sm sm:text-base text-slate-500 hover:text-slate-700';
+                renderShopItems();
+            } else {
+                shopContent.classList.add('hidden');
+                albumContent.classList.remove('hidden');
+                tabAlbumBtn.className = 'px-5 py-2.5 rounded-t-2xl font-black text-sm sm:text-base bg-white text-indigo-600 border-t-2 border-x-2 border-indigo-200 -mb-0.5';
+                tabShopBtn.className = 'px-5 py-2.5 rounded-t-2xl font-black text-sm sm:text-base text-slate-500 hover:text-slate-700';
+                renderAlbumItems();
+            }
+        }
+
+        function showShopToast(msg, isSuccess = false) {
+            const toast = document.getElementById('shopToast');
+            toast.textContent = msg;
+            toast.className = `mx-4 mt-3 px-4 py-2.5 rounded-2xl text-sm font-black text-center shrink-0 ${
+                isSuccess
+                    ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                    : 'bg-rose-100 text-rose-800 border border-rose-300'
+            }`;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3200);
+        }
+
+        // 渲染商店貨架
+        function renderShopItems() {
+            const student = getCurrentStudent();
+            const grid = document.getElementById('shopCardsGrid');
+            grid.innerHTML = '';
+
+            // 更新 1200 分終極大獎按鈕狀態
+            const ultBtn = document.getElementById('redeemUltimateBtn');
+            if (student.hasUltimatePrize) {
+                ultBtn.textContent = '👑 已擁有終極大獎';
+                ultBtn.className = 'btn-3d shrink-0 bg-emerald-500 text-white font-black px-6 py-3.5 rounded-2xl text-base border-b-4 border-emerald-700';
+            } else {
+                ultBtn.textContent = '👑 1200 分兌換大獎';
+                ultBtn.className = 'btn-3d shrink-0 bg-gradient-to-r from-amber-500 to-pink-500 hover:from-amber-600 hover:to-pink-600 text-white font-black px-6 py-3.5 rounded-2xl text-base border-b-4 border-amber-800';
+            }
+
+            STATIONERY_CARDS.forEach(card => {
+                const ownedQty = student.ownedCards[card.id] || 0;
+                const el = document.createElement('div');
+                el.className = `holo-card rounded-3xl p-3.5 text-white bg-gradient-to-br ${card.gradient} border-2 ${card.border} shadow-md flex flex-col justify-between text-center`;
+                el.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-center text-[11px] font-black mb-1">
+                            <span class="bg-black/20 px-2 py-0.5 rounded-full">${card.rarity}</span>
+                            <span class="bg-white/25 px-2 py-0.5 rounded-full">已擁有: ${ownedQty}</span>
+                        </div>
+                        <div class="text-4xl sm:text-5xl my-2.5 drop-shadow">${card.icon}</div>
+                        <h5 class="font-black text-sm sm:text-base leading-tight mb-1">${card.name}</h5>
+                        <p class="text-[11px] text-white/90 leading-snug mb-3">${card.desc}</p>
+                    </div>
+                    <button onclick="redeemSpecificCard('${card.id}')" class="w-full bg-white/95 hover:bg-white text-slate-800 font-black py-2 rounded-xl text-xs sm:text-sm shadow transition-transform active:scale-95">
+                        100 分兌換
+                    </button>
+                `;
+                grid.appendChild(el);
+            });
+        }
+
+        // 渲染我的閃卡圖鑑
+        function renderAlbumItems() {
+            const student = getCurrentStudent();
+            const grid = document.getElementById('albumCardsGrid');
+            grid.innerHTML = '';
+
+            const ultBanner = document.getElementById('ultimateOwnedBanner');
+            if (student.hasUltimatePrize) {
+                ultBanner.classList.remove('hidden');
+            } else {
+                ultBanner.classList.add('hidden');
+            }
+
+            STATIONERY_CARDS.forEach(card => {
+                const ownedQty = student.ownedCards[card.id] || 0;
+                const isUnlocked = ownedQty > 0;
+                const el = document.createElement('div');
+
+                if (isUnlocked) {
+                    el.className = `holo-card rounded-3xl p-4 text-white bg-gradient-to-br ${card.gradient} border-2 ${card.border} shadow-md text-center flex flex-col justify-between`;
+                    el.innerHTML = `
+                        <div>
+                            <div class="flex justify-between items-center text-[11px] font-black mb-1">
+                                <span class="bg-black/20 px-2 py-0.5 rounded-full">${card.rarity}</span>
+                                <span class="bg-white/30 px-2 py-0.5 rounded-full">× ${ownedQty} 張</span>
+                            </div>
+                            <div class="text-5xl my-3 drop-shadow">${card.icon}</div>
+                            <h5 class="font-black text-base mb-1">${card.name}</h5>
+                            <p class="text-xs text-white/90 leading-snug">${card.desc}</p>
+                        </div>
+                        <div class="mt-3 text-[11px] font-black bg-white/20 rounded-xl py-1">✨ 已收藏</div>
+                    `;
+                } else {
+                    el.className = 'rounded-3xl p-4 bg-slate-100 border-2 border-dashed border-slate-300 text-slate-400 text-center flex flex-col justify-between';
+                    el.innerHTML = `
+                        <div>
+                            <div class="flex justify-between items-center text-[11px] font-black mb-1">
+                                <span class="bg-slate-200 px-2 py-0.5 rounded-full">${card.rarity}</span>
+                                <span>未解鎖</span>
+                            </div>
+                            <div class="text-5xl my-3 opacity-30 grayscale">❓</div>
+                            <h5 class="font-black text-base mb-1">${card.name}</h5>
+                            <p class="text-xs leading-snug">累積 100 分即可在商店解鎖！</p>
+                        </div>
+                        <div class="mt-3 text-[11px] font-bold bg-slate-200/70 rounded-xl py-1">尚未獲得</div>
+                    `;
+                }
+                grid.appendChild(el);
+            });
+        }
+
+        // 100 分自選兌換文具閃卡
+        function redeemSpecificCard(cardId) {
+            const student = getCurrentStudent();
+            if (student.availablePoints < 100) {
+                playWrongSound();
+                showShopToast(`積分不足喔！還差 ${100 - student.availablePoints} 分才能兌換文具閃卡！`, false);
+                return;
+            }
+
+            const card = STATIONERY_CARDS.find(c => c.id === cardId);
+            if (!card) return;
+
+            student.availablePoints -= 100;
+            student.ownedCards[card.id] = (student.ownedCards[card.id] || 0) + 1;
+            saveAllStudentsDB();
+
+            renderShopItems();
+            playPrizeFanfare();
+            launchConfetti(45);
+            openRevealModal(card, false);
+        }
+
+        // 100 分隨機抽一張文具閃卡
+        function drawRandomCard() {
+            const student = getCurrentStudent();
+            if (student.availablePoints < 100) {
+                playWrongSound();
+                showShopToast('積分不足喔！需要 100 分才能抽閃卡，快去挑戰題目賺積分吧！', false);
+                return;
+            }
+
+            const randomIndex = Math.floor(Math.random() * STATIONERY_CARDS.length);
+            const card = STATIONERY_CARDS[randomIndex];
+
+            student.availablePoints -= 100;
+            student.ownedCards[card.id] = (student.ownedCards[card.id] || 0) + 1;
+            saveAllStudentsDB();
+
+            renderShopItems();
+            playPrizeFanfare();
+            launchConfetti(55);
+            openRevealModal(card, false);
+        }
+
+        // 1200 分兌換終極大獎
+        function redeemUltimatePrize() {
+            const student = getCurrentStudent();
+            if (student.hasUltimatePrize) {
+                openRevealModal({
+                    name: '至尊黃金文具皇冠寶箱',
+                    rarity: 'ULTRA SSR',
+                    icon: '👑',
+                    gradient: 'from-amber-400 via-orange-500 to-pink-600',
+                    desc: '榮耀屬於堅持不懈的數學小博士！全套黃金文具閃耀加冕！'
+                }, true);
+                return;
+            }
+
+            if (student.availablePoints < ULTIMATE_PRIZE_COST) {
+                playWrongSound();
+                showShopToast(`還差 ${ULTIMATE_PRIZE_COST - student.availablePoints} 分就能兌換 1200 分終極大獎囉！加油！`, false);
+                return;
+            }
+
+            student.availablePoints -= ULTIMATE_PRIZE_COST;
+            student.hasUltimatePrize = true;
+            saveAllStudentsDB();
+
+            renderShopItems();
+            playPrizeFanfare();
+            launchConfetti(120);
+            openRevealModal({
+                name: '至尊黃金文具皇冠寶箱',
+                rarity: 'ULTRA SSR',
+                icon: '👑',
+                gradient: 'from-amber-400 via-orange-500 to-pink-600',
+                desc: '恭喜達成 1200 分最高榮譽！獲得全套至尊黃金文具與數學王者稱號！'
+            }, true);
+        }
+
+        // 顯示獲得閃卡 / 終極大獎華麗視窗
+        function openRevealModal(card, isUltimate) {
+            const modal = document.getElementById('rewardRevealModal');
+            const badge = document.getElementById('revealHeaderBadge');
+            const box = document.getElementById('revealCardBox');
+
+            badge.textContent = isUltimate ? '👑 奇蹟誕生！解鎖 1200 分終極大獎！' : '🎉 恭喜獲得精美文具閃卡！';
+            badge.className = isUltimate
+                ? 'inline-block bg-amber-100 text-amber-800 font-black px-4 py-1 rounded-full text-xs mb-3 border border-amber-300'
+                : 'inline-block bg-pink-100 text-pink-700 font-black px-4 py-1 rounded-full text-xs mb-3';
+
+            box.className = `holo-card mx-auto w-60 rounded-3xl p-5 text-white shadow-xl border-4 border-white mb-5 bg-gradient-to-br ${card.gradient}`;
+            document.getElementById('revealCardRarity').textContent = card.rarity;
+            document.getElementById('revealCardIcon').textContent = card.icon;
+            document.getElementById('revealCardName').textContent = card.name;
+            document.getElementById('revealCardDesc').textContent = card.desc;
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeRevealModal() {
+            document.getElementById('rewardRevealModal').classList.add('hidden');
+        }
+
+        // 慶祝彩帶粒子特效
+        function launchConfetti(count = 50) {
+            const colors = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#a855f7', '#ec4899'];
+            for (let i = 0; i < count; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = `${Math.random() * 100}vw`;
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.animationDuration = `${1.6 + Math.random() * 1.8}s`;
+                piece.style.animationDelay = `${Math.random() * 0.35}s`;
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 3800);
+            }
+        }
+
+        // ==========================================
+        // 6. 老師版本密碼驗證（777Teacher）與統計排行榜後台
+        // ==========================================
+        let clearConfirmState = false;
+
+        // 開啟老師密碼驗證視窗
+        function openTeacherAuthModal() {
+            initAudio();
+            const input = document.getElementById('teacherPasswordInput');
+            const err = document.getElementById('teacherAuthError');
+            input.value = '';
+            err.classList.add('hidden');
+            document.getElementById('teacherAuthModal').classList.remove('hidden');
+            setTimeout(() => input.focus(), 60);
+        }
+
+        function closeTeacherAuthModal() {
+            document.getElementById('teacherAuthModal').classList.add('hidden');
+        }
+
+        // 驗證老師密碼「777Teacher」
+        function verifyTeacherPassword(event) {
+            event.preventDefault();
+            const input = document.getElementById('teacherPasswordInput');
+            const err = document.getElementById('teacherAuthError');
+
+            if (input.value === TEACHER_PASSCODE) {
+                err.classList.add('hidden');
+                input.value = '';
+                closeTeacherAuthModal();
+                openTeacherModal();
+            } else {
+                playWrongSound();
+                err.classList.remove('hidden');
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        function openTeacherModal() {
+            clearConfirmState = false;
+            const clearBtn = document.getElementById('clearRecordsBtn');
+            if (clearBtn) clearBtn.textContent = '🗑️ 清除全部紀錄';
+            renderTeacherDashboard();
+            document.getElementById('teacherModal').classList.remove('hidden');
+        }
+
+        function closeTeacherModal() {
+            document.getElementById('teacherModal').classList.add('hidden');
+        }
+
+        function renderTeacherDashboard() {
+            const classFilter = document.getElementById('teacherClassFilter').value;
+            const sortBy = document.getElementById('teacherSortSelect').value;
+
+            let records = Object.values(allStudentsDB).map(st => {
+                const totalScore = getStudentTotalEarnedScore(st);
+                const cardCount = Object.values(st.ownedCards || {}).reduce((sum, n) => sum + n, 0);
+                return {
+                    ...st,
+                    totalScore,
+                    cardCount
+                };
+            });
+
+            // 依班別篩選
+            const filteredRecords = classFilter === 'ALL'
+                ? records
+                : records.filter(r => r.studentClass === classFilter);
+
+            // 排序
+            filteredRecords.sort((a, b) => {
+                if (sortBy === 'score_desc') {
+                    if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
+                    return a.studentNumber - b.studentNumber;
+                } else if (sortBy === 'class_asc') {
+                    if (a.studentClass !== b.studentClass) return a.studentClass.localeCompare(b.studentClass);
+                    return a.studentNumber - b.studentNumber;
+                } else {
+                    return new Date(b.lastPlayed || 0) - new Date(a.lastPlayed || 0);
+                }
+            });
+
+            // 更新 KPI 卡片
+            document.getElementById('kpiTotalStudents').textContent = `${filteredRecords.length} 人`;
+            if (filteredRecords.length > 0) {
+                const sortedByScore = [...filteredRecords].sort((a, b) => b.totalScore - a.totalScore);
+                const top = sortedByScore[0];
+                document.getElementById('kpiTopStudent').textContent = `${top.studentClass} 班 ${top.studentNumber} 號 (${top.totalScore} 分)`;
+
+                const avg = Math.round(filteredRecords.reduce((acc, r) => acc + r.totalScore, 0) / filteredRecords.length);
+                document.getElementById('kpiAvgScore').textContent = `${avg} 分`;
+
+                const ultCount = filteredRecords.filter(r => r.totalScore >= ULTIMATE_PRIZE_COST || r.hasUltimatePrize).length;
+                document.getElementById('kpiUltimateCount').textContent = `${ultCount} 人`;
+            } else {
+                document.getElementById('kpiTopStudent').textContent = '尚無紀錄';
+                document.getElementById('kpiAvgScore').textContent = '0 分';
+                document.getElementById('kpiUltimateCount').textContent = '0 人';
+            }
+
+            // 渲染表格列
+            const tbody = document.getElementById('teacherLeaderboardBody');
+            tbody.innerHTML = '';
+
+            if (filteredRecords.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="10" class="py-8 text-center text-slate-400 font-bold">
+                            目前尚無學生答題紀錄，請讓學生輸入班別與學號進行挑戰！
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            // 計算分數排名（按總分由高至低給予名次徽章）
+            const scoreRankingOrder = [...filteredRecords].sort((a, b) => b.totalScore - a.totalScore);
+
+            filteredRecords.forEach(rec => {
+                const rankIndex = scoreRankingOrder.findIndex(x => x.studentClass === rec.studentClass && x.studentNumber === rec.studentNumber);
+                let rankDisplay = `#${rankIndex + 1}`;
+                let rowHighlight = '';
+                if (rankIndex === 0 && rec.totalScore > 0) {
+                    rankDisplay = '🥇 第 1 名';
+                    rowHighlight = 'bg-amber-50/70';
+                } else if (rankIndex === 1 && rec.totalScore > 0) {
+                    rankDisplay = '🥈 第 2 名';
+                } else if (rankIndex === 2 && rec.totalScore > 0) {
+                    rankDisplay = '🥉 第 3 名';
+                }
+
+                const s1 = rec.stageScores?.factors || 0;
+                const s2 = rec.stageScores?.common_factors || 0;
+                const s3 = rec.stageScores?.hcf || 0;
+                const isUlt = rec.totalScore >= ULTIMATE_PRIZE_COST || rec.hasUltimatePrize;
+
+                const tr = document.createElement('tr');
+                tr.className = `hover:bg-sky-50/60 transition-colors ${rowHighlight}`;
+                tr.innerHTML = `
+                    <td class="py-3 px-3 text-center font-black whitespace-nowrap">${rankDisplay}</td>
+                    <td class="py-3 px-3 font-black text-slate-800">${rec.studentClass} 班</td>
+                    <td class="py-3 px-3 font-black text-slate-800">${rec.studentNumber} 號</td>
+                    <td class="py-3 px-3 text-center ${s1 >= 400 ? 'text-emerald-600 font-black' : ''}">${s1}</td>
+                    <td class="py-3 px-3 text-center ${s2 >= 400 ? 'text-emerald-600 font-black' : ''}">${s2}</td>
+                    <td class="py-3 px-3 text-center ${s3 >= 400 ? 'text-emerald-600 font-black' : ''}">${s3}</td>
+                    <td class="py-3 px-3 text-center font-black text-base text-indigo-700">${rec.totalScore} 分</td>
+                    <td class="py-3 px-3 text-center">${rec.cardCount} 張</td>
+                    <td class="py-3 px-3 text-center">${isUlt ? '<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full text-xs font-black">👑 已達成</span>' : '<span class="text-slate-400 text-xs">未達成</span>'}</td>
+                    <td class="py-3 px-3 text-center text-slate-500">${rec.playCount || 0} 次</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // 匯出 CSV 成績表 (UTF-8 BOM 確保 Excel 打開繁體中文不亂碼)
+        function exportTeacherCSV() {
+            const records = Object.values(allStudentsDB).map(st => ({
+                ...st,
+                totalScore: getStudentTotalEarnedScore(st),
+                cardCount: Object.values(st.ownedCards || {}).reduce((sum, n) => sum + n, 0)
+            })).sort((a, b) => b.totalScore - a.totalScore);
+
+            let csv = '\uFEFF排名,班別,學號,第一關_找因數(上限400),第二關_公因數(上限400),第三關_最大公因數(上限400),總累積分數(滿分1200),已兌換閃卡數量,1200分終極大獎,遊玩次數\n';
+            records.forEach((r, idx) => {
+                const s1 = r.stageScores?.factors || 0;
+                const s2 = r.stageScores?.common_factors || 0;
+                const s3 = r.stageScores?.hcf || 0;
+                const ultText = (r.totalScore >= ULTIMATE_PRIZE_COST || r.hasUltimatePrize) ? '已達成' : '未達成';
+                csv += `${idx + 1},${r.studentClass},${r.studentNumber},${s1},${s2},${s3},${r.totalScore},${r.cardCount},${ultText},${r.playCount || 0}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `小四數學_公因數與最大公因數成績統計_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // 兩段式安全清除全部學生紀錄（避免使用 confirm()）
+        function handleClearRecordsClick() {
+            const btn = document.getElementById('clearRecordsBtn');
+            if (!clearConfirmState) {
+                clearConfirmState = true;
+                btn.textContent = '⚠️ 再按一次確認清空所有學生資料';
+                btn.className = 'bg-rose-600 text-white font-black px-3.5 py-2 rounded-xl text-xs sm:text-sm animate-pulse';
+                return;
+            }
+            allStudentsDB = {};
+            saveAllStudentsDB();
+            clearConfirmState = false;
+            btn.textContent = '🗑️ 清除全部紀錄';
+            btn.className = 'bg-rose-100 hover:bg-rose-200 text-rose-700 font-black px-3.5 py-2 rounded-xl text-xs sm:text-sm';
+            renderTeacherDashboard();
+            if (currentStudentKey) {
+                openLoginModal();
+            }
+        }
+
+        // 頁面載入時讀取學生資料庫並顯示班別學號登入視窗
+        window.addEventListener('DOMContentLoaded', () => {
+            loadAllStudentsDB();
+            updateGlobalPointsUI();
+            openLoginModal();
+        });
+    </script>
+</body>
+</html>
